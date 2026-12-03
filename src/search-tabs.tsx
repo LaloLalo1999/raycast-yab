@@ -58,6 +58,23 @@ function markdownLink(tab: YabTab): string {
   return `[${title}](${tab.url})`;
 }
 
+/**
+ * What the search matches besides the title: the site, the parts of the path and the folder. The
+ * query string is left out, because Raycast matches loosely and a long one matches almost anything.
+ */
+function searchKeywords(tab: YabTab): string[] {
+  let parts: string[] = [];
+  try {
+    parts = decodeURIComponent(new URL(tab.url).pathname)
+      .split("/")
+      .filter((part) => part.length > 1 && part.length <= 40)
+      .slice(0, 6);
+  } catch {
+    parts = [];
+  }
+  return [tab.host, ...parts, tab.folder].filter(Boolean);
+}
+
 export default function Command() {
   const { showFavicons } = getPreferenceValues<Preferences>();
   const { data, isLoading, error, revalidate, mutate } = useCachedPromise(fetchBrowserState, [], {
@@ -194,7 +211,7 @@ function TabItem({ tab, state, showFavicons, revalidate, mutate }: TabItemProps)
       icon={showFavicons && isWebPage ? getFavicon(tab.url, { fallback: Icon.Globe }) : Icon.Globe}
       title={tab.title}
       subtitle={tab.host}
-      keywords={[tab.host, tab.url, tab.folder].filter(Boolean)}
+      keywords={searchKeywords(tab)}
       accessories={accessories}
       actions={
         <ActionPanel title={tab.title}>

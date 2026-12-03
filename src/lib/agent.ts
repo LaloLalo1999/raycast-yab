@@ -456,8 +456,12 @@ export async function listSkills(): Promise<Skill[]> {
   return parseSkills(stdout);
 }
 
+/** A skill's instructions. Yab prints the skill's name as a first heading, which the list already shows. */
 export async function showSkill(name: string): Promise<string> {
-  return (await runYab(["skills", "show", name])).stdout;
+  const { stdout } = await runYab(["skills", "show", name]);
+  const lines = stdout.split("\n");
+  if (lines[0]?.trim() !== `# ${name}`) return stdout;
+  return lines.slice(1).join("\n").replace(/^\n+/, "");
 }
 
 export async function skillsPath(): Promise<string> {

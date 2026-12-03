@@ -1,7 +1,9 @@
-# Yab
+# Yab Control
 
 Control the Yab browser and its agent from Raycast. Everything goes through Yab's own `yab` command, so the
 extension follows the same permissions and approvals as any other tool that drives Yab.
+
+This is a community extension. It is not made by or affiliated with Yab.
 
 ## Commands
 
